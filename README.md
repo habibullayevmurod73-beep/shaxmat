@@ -4,7 +4,8 @@ Shaxmatni noldan kuchli darajagacha o‘rgatadigan o‘yin, to‘liq o‘zbek ti
 
 ## Nimalar bor
 
-- **Bugungi mashg‘ulot.** Har kuni tayyor tartib: dars, masalalar, partiya va xatolar tahlili (30–40 daqiqa). Vaqt kam kunda 5 ta masala. Raqib darajasi va murabbiy yordami o‘zi moslashadi: 10 partiyadan 7 tasini yutsangiz, daraja oshadi.
+- **Bugungi mashg‘ulot.** Har kuni tayyor tartib: dars, masalalar, partiya va xatolar tahlili (30–40 daqiqa). Vaqt kam kunda 5 ta masala. Raqib darajasi va murabbiy yordami o‘zi moslashadi: 10 partiyadan 7 tasini yutsangiz, daraja oshadi, ketma-ket 3 marta yutqazsangiz, vaqtincha yengillashadi.
+- **Zaxira nusxa.** «Natijam» bo‘limida natijani faylga olib, boshqa telefonda tiklash mumkin.
 - **Darslar.** 144 ta interaktiv dars: taxta bilan tanishuvdan strategiya, endshpil va 12 ta mashhur partiyagacha.
 - **Masalalar.** 1951 ta masala, qiyinligi sizga moslashadi. Xato qilinganlari 1, 3, 7 va 21 kundan keyin takrorlanadi.
 - **Mashq pozitsiyalari.** 43 ta pozitsiya: yutuqni oxiriga yetkazish, durangni saqlash, debyutdan keyingi o‘yin.
