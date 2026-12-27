@@ -9,7 +9,7 @@ Shaxmatni noldan kuchli darajagacha o‘rgatadigan o‘yin, to‘liq o‘zbek ti
 - **O‘yin va murabbiy.** 8 darajali kompyuter raqib. Donani bossangiz, u qanday yurishi aytiladi, yaxshi yurishlar yashil, xatolari qizil ko‘rinadi. Xato qilsangiz, murabbiy to‘xtatib, sababini tushuntiradi.
 - **Masalalar.** Mot va taktika masalalari. Partiyalardagi xatolaringiz ham «Xatolarim» bo‘limiga yig‘iladi.
 - **Debyutlar.** Oq va qora uchun 12 ta debyut, izohli va yoddan mashq qilish rejimida.
-- **Do‘st bilan duel.** «O‘yin → Do‘st bilan» bo‘limida xona oching, 6 belgili kodni yoki havolani do‘stingizga yuboring. Ro‘yxatdan o‘tish shart emas. Duel tugagach, murabbiy xatolaringizni ko‘rsatadi.
+- **Do‘st bilan duel.** «O‘yin → Do‘st bilan» bo‘limida xona oching, 6 belgili kodni do‘stingizga ayting yoki yuboring. U shu bo‘limda kodni yozib kiradi. Ro‘yxatdan o‘tish shart emas. Duel tugagach, murabbiy xatolaringizni ko‘rsatadi.
 - **Natijam.** Bosqichlar, kunlik mashq, aniqlik va qaysi mavzuni takrorlash kerakligi.
 
 ## O‘ynash

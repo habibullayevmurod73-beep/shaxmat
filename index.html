@@ -1153,7 +1153,8 @@ function mqttLink(url, topics, onMsg, onState) {
 }
 const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode = () => { const r = crypto.getRandomValues(new Uint8Array(6)); return [...r].map(x => CODE_ABC[x & 31]).join(''); };
-const cleanCode = s => [...String(s || '').toUpperCase()].filter(c => CODE_ABC.includes(c)).slice(0, 6).join('');
+// Yozilgan yoki nusxalangan matndan 6 belgili kodni ajratadi
+const cleanCode = s => { const t = String(s || '').toUpperCase().trim(), c = '[' + CODE_ABC + ']{3}', m = new RegExp(`(?:^|[^A-Z0-9])(${c})[\\s-]*(${c})$`).exec(t); return m ? m[1] + m[2] : [...t].filter(x => CODE_ABC.includes(x)).join('').slice(0, 7); };
 // Xona: role 'h' (ochgan) yoki 'g' (mehmon). O‘z holatini yuboradi, narigi tomonnikini eshitadi
 async function openRoom(code, role, onPeer, onState) {
   const te = new TextEncoder(), sub = crypto.subtle; const dig = new Uint8Array(await sub.digest('SHA-256', te.encode('shaxmat-ustozi:' + code))); const base = 'shaxmat-ustozi/' + [...dig.slice(0, 12)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -1437,7 +1438,6 @@ function side(thinking) {
 
 // ================= DUEL: do‘st bilan kod orqali
 let D = null, lob = null, lobErr = '';
-const SITE = location.protocol === 'https:' ? location.origin + location.pathname : 'https://habibullayevmurod73-beep.github.io/shaxmat/';
 const ONLINE = 16000, fmtCode = c => c.slice(0, 3) + ' ' + c.slice(3), pname = () => (D && D.pnm) || 'Do‘stingiz', cleanName = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 20);
 const dMe = () => { const hc = (D.c0 + D.gm) & 1; return D.role === 'h' ? hc : hc ^ 1; };
 const dOn = () => D && Date.now() - D.seen < ONLINE;
@@ -1493,7 +1493,7 @@ function dBoard() {
 function vDuel() {
   gb = makeBoard($('#b'), { onMove: duelMove, onPick: (q, can) => { if (S.opt.how) howTip(q, can, dMe()); } });
   H = {
-    share: async () => { const url = SITE + '#duel=' + D.code, text = `Shaxmat duelga chaqiraman! Kod: ${fmtCode(D.code)}`; try { if (navigator.share) { await navigator.share({ title: 'Shaxmat ustozi', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } copy(text + '\n' + url, 'Havola nusxalandi. Endi uni do‘stingizga yuboring.'); },
+    share: async () => { const text = `Shaxmat duel kodi: ${fmtCode(D.code)}`; try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } copy(fmtCode(D.code), 'Kod nusxalandi. Endi uni do‘stingizga yuboring.'); },
     copy: () => copy(fmtCode(D.code), 'Kod nusxalandi.'), leave: () => { if (D.pid && !D.over && !D.gone && D.ucis.length > 1 && D.ask !== 'leave') { D.ask = 'leave'; dSide(); } else leaveDuel(); }, resign: () => { D.ask = 'resign'; dSide(); }, no: () => { D.ask = ''; dSide(); }, yes: () => { if (D.ask === 'leave') return leaveDuel(); D.ask = ''; D.rs = 1; dStatus(); push(); dBoard(); dSide(); },
     draw: () => { D.dr = D.ucis.length; push(); dSide(); }, drok: () => { D.da = D.ucis.length + 1; dStatus(); push(); dBoard(); dSide(); }, drno: () => { D.nodr = D.pdr; dSide(); },
     again: () => { D.re = D.gm + 1; if (D.pre === D.re) nextGame(D.gm + 1); push(); dBoard(); dSide(); }, look: v => dLook(+v), lnext: () => dLook(Math.min(D.ucis.length, (D.look ?? D.ucis.length) + 1)), lprev: () => dLook(Math.max(0, (D.look ?? D.ucis.length) - 1)), lend: () => dLook(null), review: duelReview
@@ -1506,7 +1506,7 @@ const DRES = { mate: 'Mot', stalemate: 'Pot', rep: 'Pozitsiya uch marta takrorla
 function dSide() {
   const e = $('#side'); if (!e || !D) return; const me = dMe(), n = D.ucis.length, mine = (n & 1) === me, nm = esc(pname()); let h = '';
   if (D.fail) h = '<h1 style="padding-top:18px">Ulanib bo‘lmadi</h1><p class="note">Duel uchun o‘yinni internetdagi sayt orqali oching.</p><div class="acts"><button class="btn wide" data-a="leave">Orqaga</button></div>';
-  else if (!D.pid && D.role === 'h') h = `<h1 style="padding-top:18px">Do‘stingizni chaqiring</h1><p class="note">Shu kodni yoki havolani yuboring. U kirishi bilan o‘yin boshlanadi.</p><p class="code" aria-label="Xona kodi ${D.code}">${fmtCode(D.code)}</p><div class="acts"><button class="btn pri grow" data-a="share">Havolani yuborish</button><button class="btn" data-a="copy">Kodni nusxalash</button></div>${D.note ? `<div class="fb good" role="status">${D.note}</div>` : ''}<p class="note" role="status">${D.up ? 'Do‘stingiz kutilmoqda…' : 'Serverga ulanmoqda…'} Boshqa ilovaga o‘tsangiz ham xona yopilmaydi.</p><div class="acts"><button class="btn wide" data-a="leave">Bekor qilish</button></div>`;
+  else if (!D.pid && D.role === 'h') h = `<h1 style="padding-top:18px">Do‘stingizni chaqiring</h1><p class="note">Do‘stingiz o‘z telefonida «O‘yin», keyin «Do‘st bilan» bo‘limini ochib, shu kodni yozsin. U kirishi bilan o‘yin boshlanadi.</p><p class="code" aria-label="Xona kodi ${D.code}">${fmtCode(D.code)}</p><div class="acts"><button class="btn pri grow" data-a="share">Kodni yuborish</button><button class="btn" data-a="copy">Nusxalash</button></div>${D.note ? `<div class="fb good" role="status">${D.note}</div>` : ''}<p class="note" role="status">${D.up ? 'Do‘stingiz kutilmoqda…' : 'Serverga ulanmoqda…'} Boshqa ilovaga o‘tsangiz ham xona yopilmaydi.</p><div class="acts"><button class="btn wide" data-a="leave">Bekor qilish</button></div>`;
   else if (!D.pid || D.busy) { const late = D.up && Date.now() - D.born > 12000; h = `<h1 style="padding-top:18px">${D.busy ? 'Xona band' : late ? 'Xona topilmadi' : 'Ulanmoqda…'}</h1><p class="note">${D.busy ? 'Bu kod bilan allaqachon ikki kishi o‘ynayapti. Do‘stingizdan yangi xona ochishni so‘rang.' : late ? `«${fmtCode(D.code)}» kodi bilan ochilgan xona yo‘q. Kodni tekshiring yoki do‘stingizdan xonani qayta ochishni so‘rang.` : `Kod: ${fmtCode(D.code)}`}</p><div class="acts"><button class="btn wide" data-a="leave">Orqaga</button></div>`; }
   else if (D.over) { const o = D.over, wait = D.re === D.gm + 1; h = `<h1 style="margin-top:14px">${o.res === 1 ? 'Siz yutdingiz!' : o.res ? 'Durang' : `${nm} yutdi`}</h1><p class="meta">${o.st === 'presign' ? `${nm} taslim bo‘ldi` : DRES[o.st]}</p>${D.gone ? `<p class="note">${nm} dueldan chiqdi.</p>` : ''}<div class="acts">${D.gone ? '' : `<button class="btn pri grow" data-a="again" ${wait ? 'disabled' : ''}>${wait ? `${nm} javobi kutilmoqda…` : D.pre === D.gm + 1 ? 'Roziman, yana o‘ynaymiz' : 'Yana o‘ynash'}</button>`}<button class="btn zar grow" data-a="review">Xatolarimni ko‘rsat</button><button class="btn" data-a="leave">Chiqish</button></div>${D.pre === D.gm + 1 && !wait ? `<p class="note"><b>${nm} yana o‘ynamoqchi.</b> Ranglar almashadi.</p>` : ''}`; }
   else {
@@ -1533,13 +1533,11 @@ function lobby() {
   C.load(C.START); gb = makeBoard($('#b'), {}); gb.show({ start: C.START, flip: false }); $('#top').innerHTML = ''; $('#bot').innerHTML = ''; $('#ev').hidden = true; const s = S.setup;
   H = { mode: () => { lob = null; lobErr = ''; vPlay(); }, col: v => { keep(); s.col = v; save(); lobby2(); }, make: () => { keep(); openDuel('h', newCode()); }, join: () => { keep(); const c = cleanCode($('#code').value); if (c.length !== 6) { lobErr = 'Kod 6 ta harf va raqamdan iborat. Tekshirib, qayta yozing.'; return lobby2(); } lobErr = ''; openDuel('g', c); } };
   const keep = () => { S.name = cleanName($('#nick').value); lob.code = $('#code').value; save(); };
-  const lobby2 = () => { const joinFirst = lob.link; const mk = `<h2 style="margin-top:22px">Xona ochish</h2><p class="note">Sizga kod beriladi. Uni do‘stingizga yuborasiz.</p><fieldset style="margin-top:10px"><legend>Sizning donalaringiz</legend><div class="seg">${[['w', 'Oq'], ['b', 'Qora'], ['r', 'Tasodifiy']].map(([v, n]) => `<button data-a="col" data-v="${v}" aria-pressed="${s.col === v}">${n}</button>`).join('')}</div></fieldset><div class="acts"><button class="btn ${joinFirst ? '' : 'pri'} wide" data-a="make">Xona ochib, kod olish</button></div>`; const jn = `<h2 style="margin-top:22px">Kod bilan kirish</h2><p class="note">${joinFirst ? 'Do‘stingiz sizni duelga chaqirdi. Ismingizni yozib, kiring.' : 'Do‘stingiz yuborgan kodni yozing.'}</p><div class="acts"><input id="code" class="inp code2" aria-label="Xona kodi" placeholder="Masalan: K7M 4QX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" value="${esc(lob.code || '')}"><button class="btn ${joinFirst ? 'pri' : ''}" data-a="join">Kirish</button></div>${lobErr ? `<div class="fb bad" role="alert">${lobErr}</div>` : ''}`;
-    $('#side').innerHTML = `<h1 style="padding-top:18px">Do‘st bilan duel</h1>${modeSeg(1)}${canDuel() ? `<label class="lab" for="nick">Ismingiz</label><input id="nick" class="inp" maxlength="20" autocomplete="nickname" placeholder="Do‘stingiz shu ismni ko‘radi" value="${esc(S.name || '')}">${joinFirst ? jn + mk : mk + jn}` : '<p class="note">Duel uchun o‘yinni internetdagi sayt orqali oching.</p>'}`; };
+  const lobby2 = () => { const mk = `<h2 style="margin-top:22px">Xona ochish</h2><p class="note">Sizga kod beriladi. Uni do‘stingizga yuborasiz.</p><fieldset style="margin-top:10px"><legend>Sizning donalaringiz</legend><div class="seg">${[['w', 'Oq'], ['b', 'Qora'], ['r', 'Tasodifiy']].map(([v, n]) => `<button data-a="col" data-v="${v}" aria-pressed="${s.col === v}">${n}</button>`).join('')}</div></fieldset><div class="acts"><button class="btn pri wide" data-a="make">Xona ochib, kod olish</button></div>`; const jn = `<h2 style="margin-top:22px">Kod bilan kirish</h2><p class="note">Do‘stingiz xona ochgan bo‘lsa, u bergan kodni yozing.</p><div class="acts"><input id="code" class="inp code2" aria-label="Xona kodi" placeholder="Masalan: K7M 4QX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60" enterkeyhint="go" value="${esc(lob.code || '')}"><button class="btn pri" data-a="join">Kirish</button></div>${lobErr ? `<div class="fb bad" role="alert">${lobErr}</div>` : ''}`;
+    $('#side').innerHTML = `<h1 style="padding-top:18px">Do‘st bilan duel</h1>${modeSeg(1)}${canDuel() ? `<label class="lab" for="nick">Ismingiz</label><input id="nick" class="inp" maxlength="20" autocomplete="nickname" placeholder="Do‘stingiz shu ismni ko‘radi" value="${esc(S.name || '')}">${mk + jn}` : '<p class="note">Duel uchun o‘yinni internetdagi sayt orqali oching.</p>'}`; const ci = $('#code'); if (ci) ci.onkeydown = e => { if (e.key === 'Enter') H.join(); }; };
   lobby2();
 }
 const modeSeg = k => `<div class="seg" style="margin-top:12px">${['Kompyuter bilan', 'Do‘st bilan'].map((n, i) => `<button data-a="mode" data-v="${i}" aria-pressed="${k === i}">${n}</button>`).join('')}</div>`;
-function duelLink() { const m = /[#&]duel=([^&]+)/i.exec(location.hash); if (!m) return false; const c = cleanCode(decodeURIComponent(m[1])); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* */ } if (c.length !== 6) return false; if (D && D.code === c) { D.rev = false; go('play'); return true; } if (D) leaveDuel(true); lob = { code: fmtCode(c), link: true }; lobErr = ''; go('play'); return true; }
-window.addEventListener('hashchange', duelLink);
 
 // ================= DARSLAR
 function vLearn(id) {
@@ -1675,7 +1673,7 @@ function vMe() {
 }
 window.addEventListener('keydown', e => { if (tab === 'play' && (G || D) && H.lprev && document.activeElement === document.body) { if (e.key === 'ArrowLeft') H.lprev(); if (e.key === 'ArrowRight') H.lnext(); } });
 window.__app = { get G() { return G; }, get S() { return S; }, C, get an() { return an; }, go, lesson, opening, get tab() { return tab; }, get D() { return D; } };
-restoreDuel(); if (!duelLink()) go(D || S.cur || S.games.length || Object.keys(S.les).length ? 'play' : 'learn');
+restoreDuel(); go(D || S.cur || S.games.length || Object.keys(S.les).length ? 'play' : 'learn');
 })();
 
 </script>
